@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #1a1a1a;
+            padding: 10px;
+        }
+
+        .calculator {
+            background: #2a2a2a;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .mode-indicator {
+            background: #e0e0e0;
+            padding: 8px 15px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .display-container {
+            background: #e8e8e8;
+            padding: 20px 15px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .display {
+            text-align: right;
+            font-size: 2.5em;
+            color: #1a1a1a;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 5px;
+        }
+
+        .secondary-display {
+            text-align: right;
+            font-size: 1em;
+            color: #666;
+            min-height: 20px;
+        }
+
+        .mode-selector {
+            background: #3a3a3a;
+            padding: 8px 15px;
+            text-align: center;
+            font-size: 0.85em;
+            color: #aaa;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1px;
+            background: #1a1a1a;
+            padding: 1px;
+        }
+
+        button {
+            padding: 18px 8px;
+            font-size: 1em;
+            border: none;
+            background: #4a4a4a;
+            color: white;
+            cursor: pointer;
+            transition: background 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        button:active {
+            background: #5a5a5a;
+        }
+
+        .btn-primary {
+            background: #505050;
+        }
+
+        .btn-primary:active {
+            background: #606060;
+        }
+
+        .btn-function {
+            background: #3a3a3a;
+            font-size: 0.9em;
+        }
+
+        .btn-function:active {
+            background: #4a4a4a;
+        }
+
+        .btn-shift {
+            background: #2a5a2a;
+        }
+
+        .btn-shift:active {
+            background: #3a6a3a;
+        }
+
+        .btn-menu {
+            background: #4a4a4a;
+        }
+
+        .btn-orange {
+            background: #d17a3a;
+        }
+
+        .btn-orange:active {
+            background: #e18a4a;
+        }
+
+        .btn-ac {
+            background: #e89a5a;
+        }
+
+        .btn-ac:active {
+            background: #f8aa6a;
+        }
+
+        .btn-number {
+            background: #2a2a2a;
+            font-size: 1.3em;
+        }
+
+        .btn-number:active {
+            background: #3a3a3a;
+        }
+
+        .btn-operator {
+            background: #505050;
+        }
+
+        .btn-operator:active {
+            background: #606060;
+        }
+
+        .btn-execute {
+            background: #4a4a4a;
+        }
+
+        .btn-execute:active {
+            background: #5a5a5a;
+        }
+
+        .sub-label {
+            font-size: 0.65em;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .shift-label {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.6em;
+            color: #6a9a6a;
+        }
+
+        .wide-btn {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 450px) {
+            .calculator {
+                max-width: 100%;
+            }
+
+            button {
+                padding: 15px 5px;
+                font-size: 0.9em;
+            }
+
+            .display {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="mode-indicator">DEG</div>
+        
+        <div class="display-container">
+            <div class="secondary-display" id="secondaryDisplay"></div>
+            <div class="display" id="display">0</div>
+        </div>
+
+        <div class="mode-selector">CPLX</div>
+
+        <div class="buttons">
+            <!-- Row 1 -->
+            <button class="btn-shift" onclick="toggleShift()">SHIFT</button>
+            <button class="btn-menu">MENU<div class="sub-label">FSE</div></button>
+            <button class="btn-function" onclick="navigateHistory('prev')">◄<div class="sub-label">MTRX</div></button>
+            <button class="btn-function" onclick="navigateHistory('next')">►<div class="sub-label">П</div></button>
+            <button class="btn-orange" onclick="backspace()">⌫<div class="sub-label">d/dx</div></button>
+            <button class="btn-ac" onclick="clearAll()">AC</button>
+
+            <!-- Row 2 -->
+            <button class="btn-function" onclick="setMode('DRG')">DRG<div class="sub-label">►DRG</div></button>
+            <button class="btn-function" onclick="scientificNotation()">x⇔E<div class="sub-label">sin⁻¹</div></button>
+            <button class="btn-function" onclick="showMatrix()">⌈⌋⌋<div class="sub-label">cos⁻¹</div></button>
+            <button class="btn-function" onclick="summation()">Σ<div class="sub-label">tan⁻¹</div></button>
+            <button class="btn-function" onclick="integral()">∫dx<div class="sub-label">∠</div></button>
+            <button class="btn-function">📷<div class="sub-label">log<sub>y</sub>x</div></button>
+
+            <!-- Row 3 -->
+            <button class="btn-function" onclick="appendToDisplay('Math.PI')">π<div class="sub-label">lim</div></button>
+            <button class="btn-function" onclick="appendFunction('Math.sin(')">sin<div class="sub-label">x³</div></button>
+            <button class="btn-function" onclick="appendFunction('Math.cos(')">cos<div class="sub-label">∛</div></button>
+            <button class="btn-function" onclick="appendFunction('Math.tan(')">tan<div class="sub-label">ˣ√y</div></button>
+            <button class="btn-function" onclick="appendToDisplay('i')">i<div class="sub-label">10ˣ</div></button>
+            <button class="btn-function" onclick="appendToDisplay('Math.E')">e<div class="sub-label">eˣ</div></button>
+
+            <!-- Row 4 -->
+            <button class="btn-function" onclick="appendFunction('1/')">x⁻¹<div class="sub-label">x!</div></button>
+            <button class="btn-function" onclick="square()">x²<div class="sub-label">nCr</div></button>
+            <button class="btn-function" onclick="appendFunction('Math.sqrt(')">√x<div class="sub-label">nPr</div></button>
+            <button class="btn-function" onclick="power()">x<sup>y</sup><div class="sub-label"></div></button>
+            <button class="btn-function" onclick="appendFunction('Math.log10(')">log₁₀<div class="sub-label"></div></button>
+            <button class="btn-function" onclick="appendFunction('Math.log(')">ln<div class="sub-label"></div></button>
+
+            <!-- Row 5 -->
+            <button class="btn-function">STAT<div class="sub-label">D°M'S</div></button>
+            <button class="btn-function">a<sup>b</sup>/c<div class="sub-label">d/c</div></button>
+            <button class="btn-function" onclick="storeVariable('X')">X<div class="sub-label">Y</div></button>
+            <button class="btn-function" onclick="showHistory()">XY,M<div class="sub-label">HISTORY</div></button>
+            <button class="btn-function" onclick="memoryAdd()">M+<div class="sub-label">MR</div></button>
+            <button class="btn-function" onclick="memorySubtract()">M-<div class="sub-label">x→M</div></button>
+
+            <!-- Row 6 -->
+            <button class="btn-function">CPLX<div class="sub-label"></div></button>
+            <button class="btn-function" onclick="appendToDisplay('Infinity')">∞<div class="sub-label"></div></button>
+            <button class="btn-function" onclick="switchMode()">123<div class="sub-label"></div></button>
+            <button class="btn-function" onclick="percentage()">%<div class="sub-label"></div></button>
+            <button class="btn-function" onclick="modulo()">mod<div class="sub-label"></div></button>
+            <button class="btn-function"></button>
+
+            <!-- Row 7 -->
+            <button class="btn-number" onclick="appendToDisplay('7')">7<div class="sub-label">n!</div></button>
+            <button class="btn-number" onclick="appendToDisplay('8')">8<div class="sub-label">nCr</div></button>
+            <button class="btn-number" onclick="appendToDisplay('9')">9<div class="sub-label">nPr</div></button>
+            <button class="btn-operator" onclick="appendToDisplay('(')">(</button>
+            <button class="btn-operator" onclick="appendToDisplay(')')">)</button>
+            <button class="btn-function">BIN<div class="sub-label">OCT</div></button>
+
+            <!-- Row 8 -->
+            <button class="btn-number" onclick="appendToDisplay('4')">4<div class="sub-label">CNST</div></button>
+            <button class="btn-number" onclick="appendToDisplay('5')">5<div class="sub-label">CONV</div></button>
+            <button class="btn-number" onclick="appendToDisplay('6')">6<div class="sub-label">abs</div></button>
+            <button class="btn-operator" onclick="appendToDisplay('*')">×</button>
+            <button class="btn-operator" onclick="appendToDisplay('/')">÷</button>
+            <button class="btn-function">DEC<div class="sub-label">HEX</div></button>
+
+            <!-- Row 9 -->
+            <button class="btn-number" onclick="appendToDisplay('1')">1<div class="sub-label">OTHER</div></button>
+            <button class="btn-number" onclick="appendToDisplay('2')">2<div class="sub-label">ran#</div></button>
+            <button class="btn-number" onclick="appendToDisplay('3')">3<div class="sub-label">Ans</div></button>
+            <button class="btn-operator" onclick="appendToDisplay('+')">+</button>
+            <button class="btn-operator" onclick="appendToDisplay('-')">−</button>
+            <button class="btn-function" onclick="showComparison()">=,&lt;,&gt;<div class="sub-label">EXP SI</div></button>
+
+            <!-- Row 10 -->
+            <button class="btn-number" onclick="appendToDisplay('0')">0</button>
+            <button class="btn-number" onclick="appendToDisplay('.')">.</button>
+            <button class="btn-number" onclick="toggleSign()">+/−<div class="sub-label">EXP</div></button>
+            <button class="btn-execute wide-btn" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let secondaryDisplay = document.getElementById('secondaryDisplay');
+        let currentExpression = '';
+        let memory = 0;
+        let history = [];
+        let historyIndex = -1;
+        let shiftActive = false;
+
+        function appendToDisplay(value) {
+            if (display.innerText === '0' && value !== '.') {
+                display.innerText = value;
+                currentExpression = value;
+            } else {
+                display.innerText += value;
+                currentExpression += value;
+            }
+        }
+
+        function appendFunction(func) {
+            if (display.innerText === '0') {
+                display.innerText = func;
+                currentExpression = func;
+            } else {
+                display.innerText += func;
+                currentExpression += func;
+            }
+        }
+
+        function clearAll() {
+            display.innerText = '0';
+            secondaryDisplay.innerText = '';
+            currentExpression = '';
+        }
+
+        function backspace() {
+            if (display.innerText.length > 1) {
+                display.innerText = display.innerText.slice(0, -1);
+                currentExpression = currentExpression.slice(0, -1);
+            } else {
+                display.innerText = '0';
+                currentExpression = '';
+            }
+        }
+
+        function calculate() {
+            try {
+                secondaryDisplay.innerText = display.innerText;
+                
+                let expression = currentExpression
+                    .replace(/Math\.sin/g, 'Math.sin')
+                    .replace(/Math\.cos/g, 'Math.cos')
+                    .replace(/Math\.tan/g, 'Math.tan')
+                    .replace(/Math\.log10/g, 'Math.log10')
+                    .replace(/Math\.log/g, 'Math.log')
+                    .replace(/Math\.sqrt/g, 'Math.sqrt')
+                    .replace(/Math\.PI/g, 'Math.PI')
+                    .replace(/Math\.E/g, 'Math.E')
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-');
+
+                let result = eval(expression);
+
+                if (isNaN(result) || !isFinite(result)) {
+                    display.innerText = 'Error';
+                } else {
+                    result = Number(result.toFixed(10));
+                    display.innerText = result;
+                    currentExpression = result.toString();
+                    history.push({expression: secondaryDisplay.innerText, result: result});
+                    historyIndex = history.length;
+                }
+            } catch (error) {
+                display.innerText = 'Math ERROR';
+            }
+        }
+
+        function square() {
+            try {
+                let value = eval(currentExpression);
+                let result = value * value;
+                display.innerText = result;
+                currentExpression = result.toString();
+            } catch (error) {
+                display.innerText = 'Error';
+            }
+        }
+
+        function power() {
+            appendToDisplay('**');
+        }
+
+        function percentage() {
+            try {
+                let value = eval(currentExpression);
+                let result = value / 100;
+                display.innerText = result;
+                currentExpression = result.toString();
+            } catch (error) {
+                display.innerText = 'Error';
+            }
+        }
+
+        function modulo() {
+            appendToDisplay('%');
+        }
+
+        function scientificNotation() {
+            try {
+                let value = eval(currentExpression);
+                display.innerText = value.toExponential();
+            } catch (error) {
+                display.innerText = 'Error';
+            }
+        }
+
+        function toggleShift() {
+            shiftActive = !shiftActive;
+            // Visual feedback for shift mode
+            document.querySelector('.btn-shift').style.background = shiftActive ? '#3a7a3a' : '#2a5a2a';
+        }
+
+        function memoryAdd() {
+            try {
+                memory += eval(currentExpression || '0');
+            } catch (error) {}
+        }
+
+        function memorySubtract() {
+            try {
+                memory -= eval(currentExpression || '0');
+            } catch (error) {}
+        }
+
+        function storeVariable(varName) {
+            try {
+                window[varName] = eval(currentExpression);
+            } catch (error) {}
+        }
+
+        function showHistory() {
+            if (history.length > 0) {
+                let historyText = history.map((h, i) => `${i + 1}. ${h.expression} = ${h.result}`).join('\n');
+                alert('History:\n' + historyText);
+            }
+        }
+
+        function navigateHistory(direction) {
+            if (history.length === 0) return;
+            
+            if (direction === 'prev' && historyIndex > 0) {
+                historyIndex--;
+                display.innerText = history[historyIndex].result;
+                secondaryDisplay.innerText = history[historyIndex].expression;
+            } else if (direction === 'next' && historyIndex < history.length - 1) {
+                historyIndex++;
+                display.innerText = history[historyIndex].result;
+                secondaryDisplay.innerText = history[historyIndex].expression;
+            }
+        }
+
+        function setMode(mode) {
+            document.querySelector('.mode-indicator').innerText = mode;
+        }
+
+        function showMatrix() {
+            alert('Matrix function - Advanced feature');
+        }
+
+        function summation() {
+            alert('Summation function - Advanced feature');
+        }
+
+        function integral() {
+            alert('Integral function - Advanced feature');
+        }
+
+        function switchMode() {
+            alert('Mode switch - Advanced feature');
+        }
+
+        function toggleSign() {
+            try {
+                if (currentExpression) {
+                    let value = eval(currentExpression);
+                    let result = -value;
+                    display.innerText = result;
+                    currentExpression = result.toString();
+                }
+            } catch (error) {
+                display.innerText = 'Error';
+            }
+        }
+
+        function showComparison() {
+            // Placeholder for comparison operators
+            alert('Comparison operators: =, <, >');
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            if (key >= '0' && key <= '9' || key === '.') {
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                appendToDisplay(key);
+            } else if (key === 'Enter') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                event.preventDefault();
+                backspace();
+            } else if (key === '(' || key === ')') {
+                appendToDisplay(key);
+            }
+        });
+    </script>
+</body>
+</html>
